@@ -1,4 +1,6 @@
+
 "use client";
+
 import {
   useState,
   useEffect,
@@ -6,11 +8,10 @@ import {
   type ReactNode,
 } from "react";
 import Link from "next/link";
+import Image from "next/image";
 import { useCartStore } from "@/store/cartStore";
-import {
-  IconShoppingBag,
-  IconUserCircle,
-} from "@tabler/icons-react";import { useRouter } from "next/navigation";
+import { IconShoppingBag } from "@tabler/icons-react";
+import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export const FloatingNav = ({
@@ -25,19 +26,26 @@ export const FloatingNav = ({
   className?: string;
 }) => {
   const totalItems = useCartStore((state) => state.getTotalItems());
+
   const mounted = useSyncExternalStore(
     () => () => {},
     () => true,
     () => false,
   );
+
   const [scrolled, setScrolled] = useState(false);
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
+  const [avatarUrl, setAvatarUrl] = useState("/images/foto-perfil.jpg");
 
   const router = useRouter();
-  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     const checkAuth = () => {
       setIsAuthenticated(Boolean(localStorage.getItem("token")));
+
+      const savedAvatar = localStorage.getItem("avatarUrl");
+
+      setAvatarUrl(savedAvatar || "/images/foto-perfil.jpg");
     };
 
     checkAuth();
@@ -55,15 +63,23 @@ export const FloatingNav = ({
 
   const handleLogout = () => {
     localStorage.removeItem("token");
+    localStorage.removeItem("user");
+
     setIsAuthenticated(false);
+    setAvatarUrl("/images/foto-perfil.jpg");
+
     window.dispatchEvent(new Event("auth-change"));
+
     router.push("/login");
   };
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 20);
+
     onScroll();
+
     window.addEventListener("scroll", onScroll);
+
     return () => window.removeEventListener("scroll", onScroll);
   }, []);
 
@@ -114,6 +130,7 @@ export const FloatingNav = ({
               size={20}
               className="text-white/70 hover:text-white transition-colors"
             />
+
             {mounted && totalItems > 0 && (
               <span className="absolute -top-1 -right-1 bg-[#FF3B30] text-white text-[9px] w-4 h-4 rounded-full flex items-center justify-center">
                 {totalItems}
@@ -128,9 +145,16 @@ export const FloatingNav = ({
                 href="/account"
                 aria-label="Mi perfil"
                 title="Mi perfil"
-                className="text-white/70 hover:text-[#FF3B30] transition-colors"
+                className="relative h-9 w-9 overflow-hidden rounded-full border border-[#FF3B30]/40 transition-all hover:border-[#FF3B30] hover:scale-105"
               >
-                <IconUserCircle size={25} stroke={1.8} />
+                <Image
+                  src={avatarUrl}
+                  alt="Mi perfil"
+                  fill
+                  unoptimized
+                  sizes="36px"
+                  className="object-cover"
+                />
               </Link>
 
               {/* Cerrar sesión */}

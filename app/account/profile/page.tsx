@@ -1,7 +1,7 @@
-
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -18,6 +18,7 @@ interface User {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const fileInputRef = useRef<HTMLInputElement>(null);
 
   const [user, setUser] = useState<User>({
     firstName: "",
@@ -30,6 +31,10 @@ export default function ProfilePage() {
     lastName: "",
     email: "",
   });
+
+  const [avatarUrl, setAvatarUrl] = useState("/images/foto-perfil.jpg");
+  const [avatarPreview, setAvatarPreview] = useState("");
+  const [avatarError, setAvatarError] = useState("");
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -51,6 +56,12 @@ export default function ProfilePage() {
 
         setUser(parsedUser);
         setForm(parsedUser);
+
+        const savedAvatar = localStorage.getItem("avatarUrl");
+
+        if (savedAvatar) {
+          setAvatarUrl(savedAvatar);
+        }
       } catch {
         localStorage.removeItem("user");
         router.replace("/login");
@@ -70,6 +81,73 @@ export default function ProfilePage() {
       ...prev,
       [name]: value,
     }));
+  };
+
+  const handleAvatarChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+
+    if (!file) return;
+
+    setAvatarError("");
+    setAvatarPreview("");
+
+    if (!file.type.startsWith("image/")) {
+      setAvatarError("Selecciona un archivo de imagen válido.");
+      e.target.value = "";
+      return;
+    }
+
+    if (file.size > 1024 * 1024) {
+      setAvatarError("La imagen no puede superar 1 MB.");
+      e.target.value = "";
+      return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setAvatarPreview(reader.result);
+      }
+    };
+
+    reader.onerror = () => {
+      setAvatarError("No fue posible cargar la imagen.");
+    };
+
+    reader.readAsDataURL(file);
+  };
+
+  const handleSaveAvatar = () => {
+    if (!avatarPreview) return;
+
+    try {
+      localStorage.setItem("avatarUrl", avatarPreview);
+
+      setAvatarUrl(avatarPreview);
+      setAvatarPreview("");
+      setAvatarError("");
+
+      if (fileInputRef.current) {
+        fileInputRef.current.value = "";
+      }
+
+      window.dispatchEvent(new Event("auth-change"));
+      setMessage("Tu fotografía se actualizó correctamente.");
+    } catch {
+      setAvatarError(
+        "No hay espacio disponible para guardar la imagen. Prueba con una imagen más pequeña.",
+      );
+    }
+  };
+
+  const handleCancelAvatar = () => {
+    setAvatarPreview("");
+    setAvatarError("");
+
+    if (fileInputRef.current) {
+      fileInputRef.current.value = "";
+    }
   };
 
   const handleSave = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -99,7 +177,7 @@ export default function ProfilePage() {
 
       if (!response.ok) {
         throw new Error(
-          data.message || data.error || "No fue posible actualizar el perfil."
+          data.message || data.error || "No fue posible actualizar el perfil.",
         );
       }
 
@@ -122,7 +200,7 @@ export default function ProfilePage() {
       setError(
         err instanceof Error
           ? err.message
-          : "Ocurrió un error al actualizar tu perfil."
+          : "Ocurrió un error al actualizar tu perfil.",
       );
     } finally {
       setSaving(false);
@@ -170,26 +248,70 @@ export default function ProfilePage() {
 
         <div className="grid md:grid-cols-[260px_1fr] gap-10 mt-12">
           <aside className="border border-white/10 bg-[#111] p-6 h-fit">
-            <div className="w-16 h-16 rounded-full bg-[#FF3B30] flex items-center justify-center text-2xl font-bold text-white">
-              {user.firstName.charAt(0).toUpperCase()}
-              {user.lastName.charAt(0).toUpperCase()}
+            <div className="flex flex-col items-center sm:items-start">
+              <div className="relative w-20 h-20 overflow-hidden rounded-full border border-[#FF3B30]/40">
+                <Image
+                  src={avatarPreview || avatarUrl}
+                  alt="Fotografía de perfil"
+                  fill
+                  unoptimized
+                  sizes="88px"
+                  className="object-cover"
+                />
+              </div>
+
+              <input
+                ref={fileInputRef}
+                type="file"
+                accept="image/png,image/jpeg,image/webp"
+                onChange={handleAvatarChange}
+                className="hidden"
+              />
+
+              <button
+                type="button"
+                onClick={() => fileInputRef.current?.click()}
+                className="mt-4 text-[10px] uppercase tracking-widest text-[#FF3B30] hover:text-white transition-colors"
+              >
+                Cambiar imagen de perfil
+              </button>
+
+              {avatarPreview && (
+                <div className="flex flex-wrap gap-2 mt-3">
+                  <button
+                    type="button"
+                    onClick={handleSaveAvatar}
+                    className="bg-[#FF3B30] px-4 py-2 text-[10px] uppercase tracking-widest hover:bg-red-600 transition-colors"
+                  >
+                    Guardar fotografía
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleCancelAvatar}
+                    className="border border-white/20 px-4 py-2 text-[10px] uppercase tracking-widest hover:border-white/50 transition-colors"
+                  >
+                    Cancelar
+                  </button>
+                </div>
+              )}
+
+              {avatarError && (
+                <p className="mt-3 text-xs text-red-400">{avatarError}</p>
+              )}
             </div>
 
             <h2 className="font-semibold text-lg mt-5">
               {user.firstName} {user.lastName}
             </h2>
 
-            <p className="text-gray-500 text-xs mt-1 break-all">
-              {user.email}
-            </p>
+            <p className="text-gray-500 text-xs mt-1 break-all">{user.email}</p>
 
             <div className="border-t border-white/10 mt-6 pt-5">
               <p className="text-[10px] text-gray-600 uppercase tracking-widest">
                 Estado de cuenta
               </p>
-              <p className="text-sm text-green-500 mt-2">
-                ● Cuenta activa
-              </p>
+              <p className="text-sm text-green-500 mt-2">● Cuenta activa</p>
             </div>
           </aside>
 
@@ -248,13 +370,9 @@ export default function ProfilePage() {
                 />
               </div>
 
-              {error && (
-                <p className="text-sm text-red-400">{error}</p>
-              )}
+              {error && <p className="text-sm text-red-400">{error}</p>}
 
-              {message && (
-                <p className="text-sm text-green-400">{message}</p>
-              )}
+              {message && <p className="text-sm text-green-400">{message}</p>}
 
               <div className="flex flex-wrap gap-4 pt-4">
                 <button

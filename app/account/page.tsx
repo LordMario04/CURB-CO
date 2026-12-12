@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
+import Image from "next/image";
 import { FloatingNav } from "@/components/ui/floating-navbar";
 import { navItems } from "@/lib/nav";
 
@@ -178,6 +179,8 @@ export default function AccountPage() {
     email: "",
   });
 
+  const [avatarUrl, setAvatarUrl] = useState("/images/foto-perfil.jpg");
+
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -194,6 +197,11 @@ export default function AccountPage() {
       }
 
       const storedUser = localStorage.getItem("user");
+      const savedAvatar = localStorage.getItem("avatarUrl");
+
+      if (!cancelled) {
+        setAvatarUrl(savedAvatar || "/images/foto-perfil.jpg");
+      }
 
       if (storedUser) {
         try {
@@ -263,7 +271,6 @@ export default function AccountPage() {
   }
 
   const firstName = user.firstName || "Skater";
-  const fullName = `${user.firstName} ${user.lastName}`.trim();
 
   return (
     <main className="min-h-screen bg-[#0a0a0a] text-white">
@@ -299,8 +306,14 @@ export default function AccountPage() {
           className="mb-6 border border-white/[0.07] bg-[#111] p-6 md:p-8"
         >
           <div className="flex flex-col gap-6 sm:flex-row sm:items-center">
-            <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-full border border-[#FF3B30]/30 bg-[#FF3B30]/10 text-xl font-semibold text-[#FF3B30]">
-              {getInitials(fullName)}
+<div className="relative h-[88px] w-[88px] shrink-0 overflow-hidden rounded-full border border-[#FF3B30]/40">              <Image
+                src={avatarUrl}
+                alt="Foto de perfil"
+                fill
+                unoptimized
+                sizes="88px"
+                className="object-cover"
+              />
             </div>
 
             <div className="min-w-0 flex-1">
