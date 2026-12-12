@@ -7,8 +7,10 @@ import {
 } from "react";
 import Link from "next/link";
 import { useCartStore } from "@/store/cartStore";
-import { IconShoppingBag } from "@tabler/icons-react";
-import { useRouter } from "next/navigation";
+import {
+  IconShoppingBag,
+  IconUserCircle,
+} from "@tabler/icons-react";import { useRouter } from "next/navigation";
 import { cn } from "@/lib/utils";
 
 export const FloatingNav = ({
@@ -89,7 +91,7 @@ export const FloatingNav = ({
         {/* Links */}
         <nav className="hidden md:flex items-center gap-1">
           {navItems
-            .filter((item) => item.link !== "/orders" || isAuthenticated)
+            .filter((item) => item.link !== "/orders")
             .map((navItem) => (
               <Link
                 key={navItem.link}
@@ -120,13 +122,26 @@ export const FloatingNav = ({
           </Link>
 
           {isAuthenticated ? (
-            <button
-              type="button"
-              onClick={handleLogout}
-              className="bg-[#FF3B30] text-white px-5 py-2 text-xs tracking-[2px] uppercase hover:bg-[#cc2f26] transition-colors"
-            >
-              Logout
-            </button>
+            <>
+              {/* Mi perfil */}
+              <Link
+                href="/account"
+                aria-label="Mi perfil"
+                title="Mi perfil"
+                className="text-white/70 hover:text-[#FF3B30] transition-colors"
+              >
+                <IconUserCircle size={25} stroke={1.8} />
+              </Link>
+
+              {/* Cerrar sesión */}
+              <button
+                type="button"
+                onClick={handleLogout}
+                className="bg-[#FF3B30] text-white px-5 py-2 text-xs tracking-[2px] uppercase hover:bg-[#cc2f26] transition-colors"
+              >
+                Logout
+              </button>
+            </>
           ) : (
             <Link
               href="/login"

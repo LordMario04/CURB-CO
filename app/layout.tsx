@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Bebas_Neue, Inter } from "next/font/google";
 import "./globals.css";
+import { CartToast } from "@/components/cart-toast";
 
 const bebasNeue = Bebas_Neue({
   variable: "--font-bebas",
@@ -30,6 +31,7 @@ export default function RootLayout({
     >
       <body className="min-h-full flex flex-col">
         {children}
+        <CartToast />
       </body>
     </html>
   );

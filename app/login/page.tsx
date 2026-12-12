@@ -35,7 +35,21 @@ export default function LoginPage() {
 
       const data = await res.json();
 
+      // Guardar token
       localStorage.setItem("token", data.token);
+
+      // Guardar información del usuario
+      localStorage.setItem(
+        "user",
+        JSON.stringify({
+          firstName: data.firstName,
+          lastName: data.lastName,
+          email: data.email,
+        }),
+      );
+
+      // Notificar al resto de la aplicación
+      window.dispatchEvent(new Event("auth-change"));
 
       const next = new URLSearchParams(window.location.search).get("next");
       router.push(
