@@ -57,7 +57,7 @@ const accountSections = [
     description: "Gestiona tus direcciones de entrega",
     icon: "map",
     href: "/account/addresses",
-    available: false,
+    available: true,
   },
   {
     title: "Mis preferencias",
