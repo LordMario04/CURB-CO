@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +13,7 @@ type OrderItem = {
   id: number;
   productId: number;
   title: string;
+  image: string | null;
   unitPriceCents: number;
   quantity: number;
   subtotalCents: number;
@@ -107,7 +107,7 @@ export default function OrderDetailPage() {
               Authorization: `Bearer ${token}`,
             },
             cache: "no-store",
-          }
+          },
         );
 
         if (response.status === 401 || response.status === 403) {
@@ -129,7 +129,9 @@ export default function OrderDetailPage() {
         }
       } catch {
         if (!cancelled) {
-          setError("No pudimos encontrar este pedido o conectar con el servidor.");
+          setError(
+            "No pudimos encontrar este pedido o conectar con el servidor.",
+          );
         }
       } finally {
         if (!cancelled) {
@@ -217,6 +219,7 @@ export default function OrderDetailPage() {
             </section>
 
             {/* Productos */}
+            {/* Productos */}
             <section className="border border-white/5 bg-[#111] p-6 md:p-8">
               <h2 className="mb-7 text-xs uppercase tracking-[2px] text-white">
                 Productos comprados
@@ -226,21 +229,39 @@ export default function OrderDetailPage() {
                 {order.items?.map((item) => (
                   <div
                     key={item.id}
-                    className="flex flex-col gap-3 border-b border-white/5 pb-6 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
+                    className="flex flex-col gap-4 border-b border-white/5 pb-6 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                   >
-                    <div>
-                      <p className="text-sm text-white">{item.title}</p>
+                    <div className="flex min-w-0 items-center gap-4">
+                      {/* Imagen */}
+                      <div className="h-24 w-24 shrink-0 overflow-hidden border border-white/10 bg-[#1a1a1a]">
+                        {item.image ? (
+                          <img
+                            src={item.image}
+                            alt={item.title}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <div className="flex h-full w-full items-center justify-center text-[9px] uppercase tracking-widest text-white/20">
+                            Sin imagen
+                          </div>
+                        )}
+                      </div>
 
-                      <p className="mt-2 text-xs text-white/40">
-                        Cantidad: {item.quantity}
-                      </p>
+                      {/* Información */}
+                      <div className="min-w-0">
+                        <p className="text-sm text-white">{item.title}</p>
 
-                      <p className="mt-1 text-xs text-white/40">
-                        Precio unitario: {formatPrice(item.unitPriceCents)}
-                      </p>
+                        <p className="mt-2 text-xs text-white/40">
+                          Cantidad: {item.quantity}
+                        </p>
+
+                        <p className="mt-1 text-xs text-white/40">
+                          Precio unitario: {formatPrice(item.unitPriceCents)}
+                        </p>
+                      </div>
                     </div>
 
-                    <p className="text-sm font-medium text-white">
+                    <p className="pl-28 text-sm font-medium text-white sm:pl-0 sm:text-right">
                       {formatPrice(item.subtotalCents)}
                     </p>
                   </div>
@@ -267,27 +288,21 @@ export default function OrderDetailPage() {
               {order.addressLine || order.city || order.department ? (
                 <div className="space-y-2 text-xs text-white/50">
                   {order.recipientName && (
-                    <p className="text-sm text-white">
-                      {order.recipientName}
-                    </p>
+                    <p className="text-sm text-white">{order.recipientName}</p>
                   )}
 
                   {order.phone && <p>{order.phone}</p>}
 
                   {order.addressLine && <p>{order.addressLine}</p>}
 
-                  {order.neighborhood && (
-                    <p>Barrio: {order.neighborhood}</p>
-                  )}
+                  {order.neighborhood && <p>Barrio: {order.neighborhood}</p>}
 
                   {order.additionalInfo && (
                     <p>Información adicional: {order.additionalInfo}</p>
                   )}
 
                   <p>
-                    {[order.city, order.department]
-                      .filter(Boolean)
-                      .join(", ")}
+                    {[order.city, order.department].filter(Boolean).join(", ")}
                     {order.postalCode ? ` · ${order.postalCode}` : ""}
                   </p>
                 </div>

@@ -1,4 +1,3 @@
-
 "use client";
 
 import { useEffect, useState } from "react";
@@ -14,6 +13,7 @@ type OrderItem = {
   id: number;
   productId: number;
   title: string;
+  image: string | null;
   unitPriceCents: number;
   quantity: number;
   subtotalCents: number;
@@ -250,22 +250,44 @@ export default function OrdersPage() {
                       Productos del pedido
                     </p>
 
-                    <div className="flex flex-col gap-4">
+                    <div className="flex flex-col gap-5">
                       {order.items?.map((item) => (
                         <div
                           key={item.id}
-                          className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
+                          className="flex flex-col gap-4 border-b border-white/5 pb-5 last:border-0 last:pb-0 sm:flex-row sm:items-center sm:justify-between"
                         >
-                          <div className="min-w-0">
-                            <p className="text-sm text-white">{item.title}</p>
+                          <div className="flex min-w-0 items-center gap-4">
+                            {/* Imagen del producto */}
+                            <div className="h-20 w-20 shrink-0 overflow-hidden border border-white/10 bg-[#1a1a1a]">
+                              {item.image ? (
+                                <img
+                                  src={item.image}
+                                  alt={item.title}
+                                  className="h-full w-full object-cover"
+                                />
+                              ) : (
+                                <div className="flex h-full w-full items-center justify-center text-[9px] uppercase tracking-widest text-white/20">
+                                  Sin imagen
+                                </div>
+                              )}
+                            </div>
 
-                            <p className="mt-1 text-xs text-white/40">
-                              Cantidad: {item.quantity} · Precio unitario:{" "}
-                              {formatPrice(item.unitPriceCents)}
-                            </p>
+                            {/* Información */}
+                            <div className="min-w-0">
+                              <p className="text-sm text-white">{item.title}</p>
+
+                              <p className="mt-2 text-xs text-white/40">
+                                Cantidad: {item.quantity}
+                              </p>
+
+                              <p className="mt-1 text-xs text-white/40">
+                                Precio unitario:{" "}
+                                {formatPrice(item.unitPriceCents)}
+                              </p>
+                            </div>
                           </div>
 
-                          <p className="text-sm font-medium text-white">
+                          <p className="pl-24 text-sm font-medium text-white sm:pl-0 sm:text-right">
                             {formatPrice(item.subtotalCents)}
                           </p>
                         </div>
