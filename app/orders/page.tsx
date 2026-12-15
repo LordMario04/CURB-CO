@@ -257,9 +257,7 @@ export default function OrdersPage() {
                           className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between"
                         >
                           <div className="min-w-0">
-                            <p className="text-sm text-white">
-                              {item.title}
-                            </p>
+                            <p className="text-sm text-white">{item.title}</p>
 
                             <p className="mt-1 text-xs text-white/40">
                               Cantidad: {item.quantity} · Precio unitario:{" "}
@@ -284,9 +282,7 @@ export default function OrdersPage() {
                     {hasAddress ? (
                       <div className="space-y-2 text-xs text-white/50">
                         {order.recipientName && (
-                          <p className="text-white">
-                            {order.recipientName}
-                          </p>
+                          <p className="text-white">{order.recipientName}</p>
                         )}
 
                         {order.phone && <p>{order.phone}</p>}
@@ -305,9 +301,7 @@ export default function OrdersPage() {
                           {[order.city, order.department]
                             .filter(Boolean)
                             .join(", ")}
-                          {order.postalCode
-                            ? ` · ${order.postalCode}`
-                            : ""}
+                          {order.postalCode ? ` · ${order.postalCode}` : ""}
                         </p>
                       </div>
                     ) : (
@@ -331,16 +325,10 @@ export default function OrdersPage() {
                     </div>
 
                     <Link
-                      href={
-                        order.status === "PENDING"
-                          ? `/checkout/${order.reference}`
-                          : `/checkout/${order.reference}/resultado`
-                      }
+                      href={`/orders/${order.reference}`}
                       className="inline-flex items-center justify-center border border-[#FF3B30]/40 px-6 py-3 text-[10px] uppercase tracking-[2px] text-[#FF3B30] transition-colors hover:bg-[#FF3B30] hover:text-white"
                     >
-                      {order.status === "PENDING"
-                        ? "Continuar con el pago →"
-                        : "Ver resultado del pedido →"}
+                      Ver detalle del pedido →
                     </Link>
                   </div>
                 </motion.article>
