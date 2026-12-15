@@ -1,5 +1,7 @@
+
 "use client";
-import { useState, useSyncExternalStore } from "react";
+
+import { useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { motion } from "motion/react";
@@ -8,7 +10,6 @@ import { useCartStore } from "@/store/cartStore";
 import { FloatingNav } from "@/components/ui/floating-navbar";
 import { navItems } from "@/lib/nav";
 
-const API = "http://localhost:8081";
 const subscribe = () => () => {};
 const getSnapshot = () => true;
 const getServerSnapshot = () => false;
@@ -19,67 +20,37 @@ function toPesos(price: string) {
 
 export default function CartPage() {
   const router = useRouter();
-  const { items, removeItem, increaseQuantity, decreaseQuantity, clearCart } =
-    useCartStore();
+
+  const {
+    items,
+    removeItem,
+    increaseQuantity,
+    decreaseQuantity,
+    clearCart,
+  } = useCartStore();
+
   const mounted = useSyncExternalStore(
     subscribe,
     getSnapshot,
     getServerSnapshot
   );
-  const [processing, setProcessing] = useState(false);
-  const [error, setError] = useState("");
 
   const list = mounted ? items : [];
+
   const total = list.reduce(
     (sum, item) => sum + toPesos(item.price) * item.quantity,
     0
   );
 
-  const handleCheckout = async () => {
+  const handleCheckout = () => {
     const token = localStorage.getItem("token");
+
     if (!token) {
       router.push("/login?next=/cart");
       return;
     }
 
-    setProcessing(true);
-    setError("");
-
-    try {
-      const res = await fetch(API + "/api/orders", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: "Bearer " + token,
-        },
-        body: JSON.stringify({
-          items: list.map((i) => ({ productId: i.id, quantity: i.quantity })),
-        }),
-      });
-
-      if (res.status === 401 || res.status === 403) {
-        localStorage.removeItem("token");
-        router.push("/login?next=/cart");
-        return;
-      }
-
-      if (!res.ok) {
-        let message = "No se pudo crear la orden";
-        try {
-          const data = await res.json();
-          if (data.message) message = data.message;
-        } catch {}
-        setError(message);
-        return;
-      }
-
-      const order = await res.json();
-      router.push("/checkout/" + order.reference);
-    } catch {
-      setError("No se pudo conectar con el servidor. ¿Está corriendo el backend?");
-    } finally {
-      setProcessing(false);
-    }
+    router.push("/checkout");
   };
 
   return (
@@ -96,6 +67,7 @@ export default function CartPage() {
               Carrito
             </h1>
           </div>
+
           {list.length > 0 && (
             <button
               onClick={clearCart}
@@ -111,6 +83,7 @@ export default function CartPage() {
             <p className="text-white/20 text-xs tracking-[3px] uppercase">
               Tu carrito está vacío
             </p>
+
             <Link
               href="/shop"
               className="text-[#FF3B30] text-xs tracking-[2px] uppercase hover:underline"
@@ -137,7 +110,11 @@ export default function CartPage() {
                   <p className="text-white/30 text-[9px] tracking-[2px] uppercase mb-1">
                     {item.brand}
                   </p>
-                  <p className="text-white text-sm tracking-wide">{item.title}</p>
+
+                  <p className="text-white text-sm tracking-wide">
+                    {item.title}
+                  </p>
+
                   <p className="text-[#FF3B30] text-sm font-medium mt-1">
                     {item.price}
                   </p>
@@ -150,9 +127,11 @@ export default function CartPage() {
                   >
                     -
                   </button>
+
                   <span className="text-white text-sm w-4 text-center">
                     {item.quantity}
                   </span>
+
                   <button
                     onClick={() => increaseQuantity(item.id)}
                     className="w-8 h-8 border border-white/10 text-white/40 hover:border-[#FF3B30] hover:text-[#FF3B30] transition-colors flex items-center justify-center"
@@ -175,22 +154,19 @@ export default function CartPage() {
                 <p className="text-white/20 text-[10px] tracking-[2px] uppercase mb-1">
                   Total
                 </p>
+
                 <p className="text-white text-3xl">
                   ${total.toLocaleString("es-CO")}
                 </p>
               </div>
+
               <button
                 onClick={handleCheckout}
-                disabled={processing}
-                className="bg-[#FF3B30] text-white px-12 py-4 text-xs tracking-[3px] uppercase hover:bg-[#cc2f26] transition-colors disabled:opacity-50"
+                className="bg-[#FF3B30] text-white px-12 py-4 text-xs tracking-[3px] uppercase hover:bg-[#cc2f26] transition-colors"
               >
-                {processing ? "Procesando..." : "Finalizar compra"}
+                Finalizar compra
               </button>
             </div>
-
-            {error && (
-              <p className="text-[#FF3B30] text-xs tracking-[1px] mt-4">{error}</p>
-            )}
           </div>
         )}
       </div>
