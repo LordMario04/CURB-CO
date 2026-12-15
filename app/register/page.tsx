@@ -2,6 +2,7 @@
 import { useState } from "react";
 import { motion } from "motion/react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -66,7 +67,7 @@ export default function RegisterPage() {
                 value={firstName}
                 onChange={(e) => setFirstName(e.target.value)}
                 className="bg-[#111] border border-white/10 text-white text-sm px-4 py-3 rounded-sm focus:outline-none focus:border-[#FF3B30] transition-colors"
-                placeholder="Mario"
+                placeholder="nombre"
               />
             </div>
             <div className="flex flex-col gap-2">
@@ -76,7 +77,7 @@ export default function RegisterPage() {
                 value={lastName}
                 onChange={(e) => setLastName(e.target.value)}
                 className="bg-[#111] border border-white/10 text-white text-sm px-4 py-3 rounded-sm focus:outline-none focus:border-[#FF3B30] transition-colors"
-                placeholder="Arcila"
+                placeholder="apellido"
               />
             </div>
           </div>
@@ -88,7 +89,7 @@ export default function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="bg-[#111] border border-white/10 text-white text-sm px-4 py-3 rounded-sm focus:outline-none focus:border-[#FF3B30] transition-colors"
-              placeholder="mario@curbco.com"
+              placeholder="example@curbco.com"
             />
           </div>
 
@@ -99,7 +100,6 @@ export default function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               className="bg-[#111] border border-white/10 text-white text-sm px-4 py-3 rounded-sm focus:outline-none focus:border-[#FF3B30] transition-colors"
-              placeholder="••••••••"
             />
           </div>
 

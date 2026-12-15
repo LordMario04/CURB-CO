@@ -88,8 +88,8 @@ export const FloatingNav = ({
       className={cn(
         "fixed top-0 inset-x-0 z-[5000] h-16 transition-all duration-300",
         scrolled
-          ? "bg-black/90 backdrop-blur-md border-b border-white/10"
-          : "bg-gradient-to-b from-black/70 to-transparent border-b border-transparent",
+          ? "bg-black/60 backdrop-blur-md border-b border-white/10"
+          : "bg-black/30 backdrop-blur-md border-b border-white/10",
         className,
       )}
     >
@@ -112,7 +112,7 @@ export const FloatingNav = ({
               <Link
                 key={navItem.link}
                 href={navItem.link}
-                className="px-4 py-2 text-xs tracking-[2px] uppercase text-neutral-300 hover:text-white transition-colors"
+                className="relative px-4 py-2 text-xs tracking-[2px] uppercase text-neutral-300 transition-colors hover:text-white after:absolute after:bottom-1 after:left-4 after:right-4 after:h-px after:origin-left after:scale-x-0 after:bg-[#FF3B30] after:transition-transform after:duration-300 after:content-[''] hover:after:scale-x-100 focus-visible:after:scale-x-100"
               >
                 {navItem.name}
               </Link>

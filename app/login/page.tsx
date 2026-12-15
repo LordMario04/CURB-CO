@@ -99,7 +99,7 @@ export default function LoginPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="mario@curbco.com"
+              placeholder="example@curbco.com"
               className="bg-[#111] border border-white/10 text-white text-sm px-4 py-3 rounded-sm focus:outline-none focus:border-[#FF3B30] transition-colors"
             />
           </div>
@@ -113,7 +113,6 @@ export default function LoginPage() {
               type="password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              placeholder="••••••••"
               className="bg-[#111] border border-white/10 text-white text-sm px-4 py-3 rounded-sm focus:outline-none focus:border-[#FF3B30] transition-colors"
             />
           </div>

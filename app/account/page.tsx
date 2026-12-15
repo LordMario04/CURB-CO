@@ -38,13 +38,7 @@ function getInitials(name: string) {
 }
 
 const accountSections = [
-  {
-    title: "Información personal",
-    description: "Gestiona tus datos personales",
-    icon: "user",
-    href: "/account/profile",
-    available: false,
-  },
+  
   {
     title: "Mi wishlist",
     description: "Tus productos favoritos",
